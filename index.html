@@ -12,20 +12,20 @@
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root {
-  --bg: #f6f7fb;
+  --bg: #F8F9FE;
   --bg2: #ffffff;
-  --bg3: #eef1f8;
-  --bg4: #e2e7f2;
+  --bg3: #F0F2F9;
+  --bg4: #E4E7F1;
   --surface: #ffffff;
-  --border: rgba(28,31,52,0.08);
-  --border2: rgba(28,31,52,0.14);
-  --text: #171525;
-  --text2: #5f6378;
-  --text3: #8b90a3;
-  --accent: #6c4df6;
-  --accent2: #7d63ff;
-  --accent-bg: rgba(108,77,246,0.1);
-  --accent-border: rgba(108,77,246,0.24);
+  --border: rgba(30, 20, 50, 0.08);
+  --border2: rgba(30, 20, 50, 0.14);
+  --text: #110D17;
+  --text2: #5F596B;
+  --text3: #9590A3;
+  --accent: #820ad1;
+  --accent2: #A243F6;
+  --accent-bg: rgba(130, 10, 209, 0.08);
+  --accent-border: rgba(130, 10, 209, 0.24);
   --green: #14b87a;
   --green-bg: rgba(20,184,122,0.1);
   --red: #ef5b5b;
@@ -36,9 +36,9 @@
   --blue-bg: rgba(47,128,237,0.1);
   --safe-top: env(safe-area-inset-top);
   --safe-bottom: env(safe-area-inset-bottom);
-  --radius: 16px;
-  --radius-sm: 10px;
-  --radius-xs: 6px;
+  --radius: 20px;
+  --radius-sm: 14px;
+  --radius-xs: 8px;
   --font-display: 'Space Grotesk', sans-serif;
   --font-body: 'DM Sans', sans-serif;
 }
@@ -64,7 +64,7 @@ html, body { height: 100%; background: var(--bg); color: var(--text); font-famil
 .screen { scrollbar-width: none; }
 
 /* BOTTOM NAV */
-.bottom-nav { background: rgba(255,255,255,0.94); border-top: 0.5px solid var(--border); display: flex; padding-bottom: calc(var(--safe-bottom) + 4px); padding-top: 4px; flex-shrink: 0; box-shadow: 0 -10px 30px rgba(37,42,75,0.06); }
+.bottom-nav { background: rgba(255,255,255,0.7); backdrop-filter: blur(16px); border-top: 0.5px solid var(--border); display: flex; padding-bottom: calc(var(--safe-bottom) + 4px); padding-top: 4px; flex-shrink: 0; box-shadow: 0 -10px 30px rgba(37,42,75,0.06); }
 .nav-item { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 8px 4px; cursor: pointer; transition: all 0.2s; }
 .nav-icon { width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; border-radius: 8px; transition: all 0.2s; }
 .nav-icon svg { width: 20px; height: 20px; stroke: var(--text3); transition: stroke 0.2s; fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
@@ -196,7 +196,7 @@ select option { background: var(--bg3); }
 .kyc-banner-sub { font-size: 11px; color: rgba(251,191,36,0.7); margin-top: 2px; }
 
 /* MODAL */
-.modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 200; display: none; align-items: flex-end; justify-content: center; backdrop-filter: blur(4px); }
+.modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 200; display: none; align-items: flex-end; justify-content: center; backdrop-filter: blur(16px); }
 .modal-backdrop.open { display: flex; }
 .modal-sheet { background: var(--bg2); width: 100%; max-width: 430px; border-radius: 24px 24px 0 0; border-top: 0.5px solid var(--border2); padding: 0 0 calc(var(--safe-bottom) + 16px); animation: slideUp 0.28s cubic-bezier(.34,1.4,.64,1); max-height: 92dvh; overflow-y: auto; box-shadow: 0 -18px 60px rgba(24,28,50,0.18); }
 .modal-sheet::-webkit-scrollbar { display: none; }
@@ -424,12 +424,166 @@ select option { background: var(--bg3); }
 .auth-mini-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 0; border-bottom: 0.5px solid var(--border); }
 .auth-mini-row:last-child { border-bottom: none; }
 .summary-total { background: linear-gradient(135deg, var(--accent-bg), var(--green-bg)); border: 0.5px solid var(--accent-border); border-radius: var(--radius); padding: 16px; }
+
+/* ═══ INTERACTIVE GUIDED TOUR STYLING ═══ */
+.tour-overlay-container {
+  position: absolute;
+  inset: 0;
+  z-index: 9999;
+  pointer-events: none;
+  display: none;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+.tour-overlay-container.active {
+  display: block;
+  opacity: 1;
+}
+.tour-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(10, 10, 15, 0.7);
+  pointer-events: auto;
+}
+.tour-spotlight {
+  position: absolute;
+  border-radius: 12px;
+  box-shadow: 0 0 0 9999px rgba(10, 10, 15, 0.7);
+  border: 2px solid var(--accent2);
+  pointer-events: none;
+  z-index: 10000;
+  transition: all 0.35s cubic-bezier(0.25, 1, 0.5, 1);
+  box-sizing: border-box;
+}
+.tour-spotlight::after {
+  content: '';
+  position: absolute;
+  inset: -6px;
+  border: 2px dashed rgba(108, 77, 246, 0.6);
+  border-radius: 16px;
+  animation: tourPulse 2s infinite;
+}
+@keyframes tourPulse {
+  0% { transform: scale(1); opacity: 1; }
+  100% { transform: scale(1.1); opacity: 0; }
+}
+.tour-card {
+  position: absolute;
+  width: 320px;
+  background: var(--surface);
+  border: 1px solid var(--accent-border);
+  border-radius: 18px;
+  padding: 16px;
+  box-shadow: 0 10px 30px rgba(10, 10, 15, 0.3);
+  pointer-events: auto;
+  z-index: 10001;
+  transition: all 0.35s cubic-bezier(0.25, 1, 0.5, 1);
+  box-sizing: border-box;
+}
+.tour-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+.tour-card-step {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--accent2);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.tour-card-close {
+  background: none;
+  border: none;
+  color: var(--text3);
+  font-size: 14px;
+  cursor: pointer;
+}
+.tour-card-title {
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 6px;
+}
+.tour-card-body {
+  font-size: 13px;
+  color: var(--text2);
+  line-height: 1.5;
+  margin-bottom: 12px;
+}
+.tour-card-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.tour-btn-group {
+  display: flex;
+  gap: 8px;
+}
+.tour-btn {
+  padding: 8px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  border-radius: 8px;
+  border: none;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.tour-btn-primary {
+  background: var(--accent);
+  color: white;
+}
+.tour-btn-primary:active {
+  background: #6a5cdb;
+  transform: scale(0.97);
+}
+.tour-btn-secondary {
+  background: var(--bg3);
+  color: var(--text2);
+  border: 0.5px solid var(--border2);
+}
+.tour-btn-secondary:active {
+  background: var(--bg4);
+  transform: scale(0.97);
+}
+.tour-btn-link {
+  background: none;
+  border: none;
+  color: var(--text3);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.tour-btn-link:hover {
+  color: var(--accent2);
+}
+.loader { display:inline-block; width:16px; height:16px; border:2px solid rgba(255,255,255,0.3); border-radius:50%; border-top-color:#fff; animation:spin 1s linear infinite; vertical-align:middle; margin-bottom:2px; }
+@keyframes spin { to { transform: rotate(360deg); } }
 </style>
 </head>
 <body>
 
 <div id="splash">
-  <div class="splash-logo">gru<span>pal</span></div>
+  <div class="splash-logo" style="display:flex;align-items:center;gap:12px;">
+    <svg viewBox="0 0 32 32" style="width:40px;height:40px;fill:none;">
+      <defs>
+        <linearGradient id="logoGrad" x1="0" y1="0" x2="32" y2="32">
+          <stop offset="0%" stop-color="var(--accent2)" />
+          <stop offset="100%" stop-color="var(--accent)" />
+        </linearGradient>
+      </defs>
+      <path d="M16 2 L29 9.5 L29 22.5 L16 30 L3 22.5 L3 9.5 Z" stroke="url(#logoGrad)" stroke-width="3" stroke-linejoin="round"/>
+      <circle cx="16" cy="9.5" r="2.5" fill="url(#logoGrad)"/>
+      <circle cx="9.5" cy="20.5" r="2.5" fill="url(#logoGrad)"/>
+      <circle cx="22.5" cy="20.5" r="2.5" fill="url(#logoGrad)"/>
+      <line x1="16" y1="9.5" x2="9.5" y2="20.5" stroke="url(#logoGrad)" stroke-width="2"/>
+      <line x1="16" y1="9.5" x2="22.5" y2="20.5" stroke="url(#logoGrad)" stroke-width="2"/>
+      <line x1="9.5" y1="20.5" x2="22.5" y2="20.5" stroke="url(#logoGrad)" stroke-width="2"/>
+    </svg>
+    gru<span>pal</span>
+  </div>
   <div class="splash-sub">finanzas grupales · blockchain</div>
   <div class="splash-bar"><div class="splash-fill"></div></div>
 </div>
@@ -1431,6 +1585,27 @@ select option { background: var(--bg3); }
       <span class="nav-label">Perfil</span>
     </div>
   </div>
+
+  <!-- INTERACTIVE GUIDED TOUR OVERLAY -->
+  <div class="tour-overlay-container" id="tour-container">
+    <div class="tour-backdrop" onclick="exitTour()"></div>
+    <div class="tour-spotlight" id="tour-spotlight"></div>
+    <div class="tour-card" id="tour-card">
+      <div class="tour-card-header">
+        <span class="tour-card-step" id="tour-step-indicator">Paso 1 de 10</span>
+        <button class="tour-card-close" onclick="exitTour()">✕</button>
+      </div>
+      <div class="tour-card-title" id="tour-title">Título del paso</div>
+      <div class="tour-card-body" id="tour-body">Descripción interactiva del elemento.</div>
+      <div class="tour-card-actions">
+        <button class="tour-btn-link" onclick="exitTour()">Saltar</button>
+        <div class="tour-btn-group">
+          <button class="tour-btn tour-btn-secondary" id="tour-prev-btn" onclick="prevTourStep()">Anterior</button>
+          <button class="tour-btn tour-btn-primary" id="tour-next-btn" onclick="nextTourStep()">Siguiente</button>
+        </div>
+      </div>
+    </div>
+  </div>
 </div>
 
 <!-- ══════════ MODALS ══════════ -->
@@ -1450,7 +1625,7 @@ select option { background: var(--bg3); }
       </div>
       <div class="field">
         <div class="field-label">Meta (COP)</div>
-        <input type="number" id="nf-meta" placeholder="0" step="10000">
+        <input type="text" id="nf-meta" placeholder="$0" oninput="this.value = formatCurrencyInput(this.value)">
       </div>
       <div class="field">
         <div class="field-label">Participantes</div>
@@ -1984,43 +2159,71 @@ select option { background: var(--bg3); }
 <script>
 // ═══ DATA ═══
 let activeFundId = null;
-let tutorialStep = 0;
-
-const tutorialSlides = [
+let tourStep = 0;
+const tourSteps = [
   {
-    title: 'Crea fondos en segundos',
-    copy: 'Arma una vaca para un viaje, una cena o un pago compartido. Grupal calcula la cuota de cada persona.',
-    icon: '<svg viewBox="0 0 24 24"><path d="M12 5v14"/><path d="M5 12h14"/><circle cx="12" cy="12" r="9"/></svg>',
-    items: ['Toca Nuevo fondo', 'Define meta y participantes', 'Comparte el link de invitacion'],
-    action: () => openModal('modal-new')
+    selector: '.home-greeting',
+    title: '👋 ¡Bienvenido, Sebastián!',
+    body: 'Este es tu saludo personal. Aquí puedes ver tu estado y controlar tus notificaciones de forma rápida.',
+    screen: 'home'
   },
   {
-    title: 'Cada aporte queda claro',
-    copy: 'Los participantes pagan con Nequi, Daviplata o PSE. El estado cambia de pendiente a pagado.',
-    icon: '<svg viewBox="0 0 24 24"><path d="M12 19V5"/><path d="M5 12l7-7 7 7"/><rect x="3" y="3" width="18" height="18" rx="4"/></svg>',
-    items: ['Ver quien pago', 'Recordar pendientes', 'Registrar el movimiento'],
-    action: () => openFundDetail('viaje')
+    selector: '.home-balance',
+    title: '💰 Tu Saldo Disponible',
+    body: 'Aquí ves el dinero de tu billetera grupal y el estado activo de la Blockchain de Polygon.',
+    screen: 'home'
   },
   {
-    title: 'El contrato protege las reglas',
-    copy: 'El smart contract simulado muestra meta, miembros, autorizaciones y cierre del fondo.',
-    icon: '<svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8"/><path d="M8 17h5"/></svg>',
-    items: ['Fondos bloqueados', 'Aprobaciones visibles', 'Historial auditable'],
-    action: () => openModal('modal-contract')
+    selector: '.quick-actions',
+    title: '⚡ Acciones Rápidas',
+    body: 'Desde aquí puedes crear un nuevo fondo grupal, ver tu lista de fondos, hacer cálculos matemáticos o activar el simulador del proyecto.',
+    screen: 'home'
   },
   {
-    title: 'Paga o invierte en grupo',
-    copy: 'Cuando el fondo esta completo puedes pagar con tarjeta grupal o simular inversion y reparto proporcional.',
-    icon: '<svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/><path d="M7 15h4"/><path d="M15 15h2"/></svg>',
-    items: ['Tarjeta virtual', 'Autorizacion colectiva', 'Ganancias proporcionales'],
-    action: () => switchScreen('tarjeta')
+    selector: '#screen-home .fund-row',
+    title: '✈️ Fondos Escolares y Vacas Activas',
+    body: 'Tus metas colectivas se administran aquí. Toca una fila para ver el avance, quién ha pagado y la bóveda en Solidity.',
+    screen: 'home'
   },
   {
-    title: 'Todo queda en actividad',
-    copy: 'La pantalla Actividad resume aportes, pagos, hashes simulados y el estado de cada operacion.',
-    icon: '<svg viewBox="0 0 24 24"><path d="M3 12h4l3 8 4-16 3 8h4"/><circle cx="12" cy="12" r="10"/></svg>',
-    items: ['Aportes recibidos', 'Pagos realizados', 'Registro blockchain'],
-    action: () => switchScreen('actividad')
+    selector: '.invest-card',
+    title: '📈 Inversiones Colectivas DeFi',
+    body: 'Simula cómo poner a trabajar el dinero acumulado en protocolos de rendimiento, ganando intereses proporcionales a lo aportado.',
+    screen: 'home'
+  },
+  {
+    selector: '#screen-home .card',
+    title: '💳 Tarjeta Virtual del Grupo',
+    body: 'Una tarjeta Mastercard virtual exclusiva que se activa de forma automática cuando el fondo se completa al 100%.',
+    screen: 'home'
+  },
+  {
+    selector: '#nav-fondos',
+    title: '📁 Sección de Todos tus Fondos',
+    body: 'Navega a la lista completa de fondos grupales para ver metas, aportes y filtrarlos por estado (activo, pendiente, completo).',
+    screen: 'fondos',
+    preAction: () => switchScreen('fondos')
+  },
+  {
+    selector: '#nav-tarjeta',
+    title: '🔒 Panel de Tarjeta y Seguridad',
+    body: 'Consulta los datos sensibles de tu tarjeta virtual grupal (número, fecha y CVV) girando la tarjeta física de manera interactiva.',
+    screen: 'tarjeta',
+    preAction: () => switchScreen('tarjeta')
+  },
+  {
+    selector: '#nav-actividad',
+    title: '⛓️ Historial de Blockchain',
+    body: 'Aquí puedes auditar todas las transacciones, depósitos y retiros. Cada movimiento cuenta con un hash simulado en la red.',
+    screen: 'actividad',
+    preAction: () => switchScreen('actividad')
+  },
+  {
+    selector: '#nav-perfil',
+    title: '⚙️ Configuración y Biometría',
+    body: 'Ajusta tus datos de contacto, activa la autenticación biométrica y revisa las políticas legales y contratos inteligentes.',
+    screen: 'perfil',
+    preAction: () => switchScreen('perfil')
   }
 ];
 
@@ -2110,48 +2313,97 @@ function closeModal(id, e) {
   }
 }
 
-// ═══ TUTORIAL ═══
-function renderTutorial() {
-  const slide = tutorialSlides[tutorialStep];
-  document.getElementById('guide-visual').innerHTML = slide.icon;
-  document.getElementById('guide-title').textContent = slide.title;
-  document.getElementById('guide-copy').textContent = slide.copy;
-  document.getElementById('guide-list').innerHTML = slide.items.map((item, i) => `
-    <div class="guide-list-row">
-      <div class="guide-list-dot">${i + 1}</div>
-      <div class="guide-list-text">${item}</div>
-    </div>
-  `).join('');
-  document.getElementById('guide-progress').innerHTML = tutorialSlides.map((_, i) => `<div class="guide-dot ${i === tutorialStep ? 'active' : ''}"></div>`).join('');
-  document.getElementById('guide-next').textContent = tutorialStep === tutorialSlides.length - 1 ? 'Empezar' : 'Siguiente';
+// ═══ INTERACTIVE TOUR ═══
+function showTourStep(index) {
+  if (index < 0 || index >= tourSteps.length) return;
+  tourStep = index;
+  const step = tourSteps[index];
+  
+  if (step.preAction) {
+    step.preAction();
+  } else if (step.screen) {
+    switchScreen(step.screen);
+  }
+  
+  setTimeout(() => {
+    const el = document.querySelector(step.selector);
+    if (!el) {
+      console.warn("Tour element not found: " + step.selector);
+      nextTourStep();
+      return;
+    }
+    
+    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    
+    setTimeout(() => positionTourOverlay(el, step), 150);
+  }, step.preAction || step.screen ? 250 : 50);
+}
+
+function positionTourOverlay(el, step) {
+  const container = document.getElementById('tour-container');
+  const spotlight = document.getElementById('tour-spotlight');
+  const card = document.getElementById('tour-card');
+  
+  container.classList.add('active');
+  
+  const elRect = el.getBoundingClientRect();
+  const appContainer = document.querySelector('.app');
+  const appRect = appContainer.getBoundingClientRect();
+  
+  const top = elRect.top - appRect.top;
+  const left = elRect.left - appRect.left;
+  const width = elRect.width;
+  const height = elRect.height;
+  
+  const padding = 6;
+  spotlight.style.top = (top - padding) + 'px';
+  spotlight.style.left = (left - padding) + 'px';
+  spotlight.style.width = (width + (padding * 2)) + 'px';
+  spotlight.style.height = (height + (padding * 2)) + 'px';
+  
+  document.getElementById('tour-step-indicator').textContent = `Paso ${tourStep + 1} de ${tourSteps.length}`;
+  document.getElementById('tour-title').textContent = step.title;
+  document.getElementById('tour-body').textContent = step.body;
+  
+  document.getElementById('tour-prev-btn').style.display = tourStep === 0 ? 'none' : 'block';
+  document.getElementById('tour-next-btn').textContent = tourStep === tourSteps.length - 1 ? 'Finalizar' : 'Siguiente';
+  
+  const cardHeight = card.offsetHeight || 170;
+  const cardWidth = card.offsetWidth || 300;
+  
+  let cardTop = (top + height + cardHeight + 20 > appRect.height) ? (top - cardHeight - 16) : (top + height + 16);
+  let cardLeft = left + (width / 2) - (cardWidth / 2);
+  
+  if (cardLeft < 16) cardLeft = 16;
+  if (cardLeft > appRect.width - cardWidth - 16) cardLeft = appRect.width - cardWidth - 16;
+  
+  card.style.top = cardTop + 'px';
+  card.style.left = cardLeft + 'px';
 }
 
 function openTutorial() {
-  tutorialStep = 0;
-  renderTutorial();
-  openModal('modal-tutorial');
+  showTourStep(0);
 }
 
-function nextTutorial() {
-  if (tutorialStep < tutorialSlides.length - 1) {
-    tutorialStep += 1;
-    renderTutorial();
-    return;
+function nextTourStep() {
+  if (tourStep < tourSteps.length - 1) {
+    showTourStep(tourStep + 1);
+  } else {
+    exitTour();
   }
-  localStorage.setItem('grupalTutorialDone', '1');
-  closeModal('modal-tutorial');
-  toast('Listo. Empieza creando o abriendo un fondo');
 }
 
-function skipTutorial() {
-  localStorage.setItem('grupalTutorialDone', '1');
-  closeModal('modal-tutorial');
+function prevTourStep() {
+  if (tourStep > 0) {
+    showTourStep(tourStep - 1);
+  }
 }
 
-function runGuideAction() {
-  const action = tutorialSlides[tutorialStep].action;
-  closeModal('modal-tutorial');
-  if (action) setTimeout(action, 180);
+function exitTour() {
+  document.getElementById('tour-container').classList.remove('active');
+  localStorage.setItem('grupalTutorialDone', '1');
+  switchScreen('home');
+  toast('Recorrido finalizado. ¡Que disfrutes Grupal! 🚀');
 }
 
 // ═══ FUND DETAIL ═══
@@ -2179,6 +2431,12 @@ function openFundDetail(id) {
       <div class="p-amount" style="color:${p.paid ? 'var(--green)' : 'var(--amber)'};">${p.amount}</div>
     </div>`;
   });
+  const yo = f.participants.find(p => p.name === 'Sebastián Ramos');
+  if (yo && !yo.paid) {
+    html += `<button class="btn btn-primary" id="btn-aportar" style="width:100%;margin-top:16px;" onclick="aportarCuota('${id}')">Aportar mi cuota (${yo.amount})</button>`;
+  } else if (f.pct >= 100) {
+    html += `<button class="btn btn-primary" style="width:100%;margin-top:16px;background:var(--green);border-color:var(--green);" onclick="toast('Contrato ejecutado. Tarjeta activa.')"><svg style="width:16px;height:16px;stroke:white;fill:none;stroke-width:2;margin-right:8px;vertical-align:middle;" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>Contrato Seguro Ejecutado</button>`;
+  }
   document.getElementById('md-participants').innerHTML = html;
   document.getElementById('md-extra').innerHTML = f.extra || '';
   document.getElementById('md-decision').innerHTML = `<div class="decision-box">
@@ -2327,9 +2585,53 @@ function calcUpdate() {
 }
 
 // ═══ CREATE FUND ═══
+function formatCurrencyInput(val) {
+  let num = val.replace(/\D/g, '');
+  if (!num) return '';
+  return '$' + parseInt(num, 10).toLocaleString('es-CO');
+}
+
+function aportarCuota(id) {
+  const f = funds[id];
+  const yo = f.participants.find(p => p.name === 'Sebastián Ramos');
+  if (!yo || yo.paid) return;
+  
+  const btn = document.getElementById('btn-aportar');
+  btn.innerHTML = '<span class="loader" style="margin-right:8px;"></span> Procesando Blockchain...';
+  btn.style.opacity = '0.8';
+  btn.style.pointerEvents = 'none';
+  
+  setTimeout(() => {
+    yo.paid = true;
+    const totalParts = f.participants.length;
+    const paidParts = f.participants.filter(p => p.paid).length;
+    f.pct = Math.round((paidParts / totalParts) * 100);
+    
+    const metaNum = parseInt(f.meta.replace(/\D/g, ''), 10) || 0;
+    const recaudadoNum = Math.round((metaNum * f.pct) / 100);
+    f.recaudado = '$' + recaudadoNum.toLocaleString('es-CO');
+    
+    if (f.pct >= 100) {
+      f.decision.status = 'Fondo completo';
+      f.decision.next = 'Activar Tarjeta y Contrato';
+      f.decision.rule = '100% de aportes confirmados';
+      f.decision.action = 'Cerrar fondo';
+      toast('¡Meta 100%! Contrato Seguro desbloqueado 🚀');
+      addActivityRow('Contrato Ejecutado — ' + f.title.replace('💰 ', ''), f.meta, f.hash, 'Smart contract', 'green');
+    } else {
+      f.decision.status = `Faltan aportes (${100 - f.pct}%)`;
+      toast('Recibo Blockchain generado ✓');
+      addActivityRow('Aporte — Sebastián Ramos', yo.amount, '0x' + Math.random().toString(16).slice(2,8), 'Aporte', 'blue');
+    }
+    
+    saveFunds();
+    openFundDetail(id);
+  }, 1500);
+}
+
 function createFund() {
   const nombre = document.getElementById('nf-nombre').value.trim();
-  const meta = parseInt(document.getElementById('nf-meta').value, 10) || 0;
+  const meta = parseInt(document.getElementById('nf-meta').value.replace(/\D/g, ''), 10) || 0;
   const rawParticipants = document.getElementById('nf-parts').value.trim();
   if (!nombre) { toast('Ingresa un nombre para el fondo'); return; }
   if (!meta) { toast('Ingresa una meta para el fondo'); return; }

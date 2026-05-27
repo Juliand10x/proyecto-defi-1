@@ -122,5 +122,52 @@ Para asegurar la viabilidad de este prototipo, hemos trazado una ruta clara divi
     \item \textbf{Etapa 2: Inteligencia y Conectividad:} Implementaremos el motor en Python. Este decidirá el flujo del dinero basándose en la configuración del grupo y proyectará los repartos finales tras descontar los gastos realizados.
     \item \textbf{Etapa 3: Pulido y Validación:} Realizaremos pruebas de estrés simulando ambos escenarios: un pago rápido de una cena y un ahorro grupal de un mes para un viaje, asegurando que en ambos casos la transparencia sea total.
 \end{itemize}
+\section*{Fase de Implementación: Interfaz y Simulación del Smart Contract}
+
+Durante la fase de desarrollo del prototipo de la aplicación, nos enfocamos en construir una Interfaz de Usuario (UI) y Experiencia de Usuario (UX) que cierre la brecha entre la complejidad de la tecnología Blockchain y la simplicidad que exige el usuario final. 
+
+\subsection*{1. Rediseño Premium UI/UX: Estética ``Frost \& Violet''}
+Para cumplir con nuestro objetivo de hacer que el dinero fluya de manera intuitiva y amigable, implementamos un diseño inspirado en líderes fintech como Nubank y Nequi, integrando elementos visuales de seguridad propios de MetaMask.
+\begin{itemize}
+    \item \textbf{Accesibilidad y Claridad:} Se implementó una paleta de colores clara (fondos hielo y superficies blancas) con acentos violetas vibrantes, asegurando que la lectura de saldos y actividades sea inmediata.
+    \item \textbf{Glassmorphism:} Uso de transparencias y efectos de desenfoque (\textit{backdrop-filter}) en los menús y ventanas modales, aportando una sensación de tecnología de punta y profundidad en la interfaz.
+    \item \textbf{Lenguaje Humano (UX Copywriting):} Reemplazamos la jerga técnica compleja (ej. ``Smart Contract'' por ``Contrato Seguro'' y ``Hash'' por ``Recibo Blockchain''), haciendo que cualquier persona, independientemente de su nivel de conocimiento cripto, entienda lo que ocurre con su dinero.
+\end{itemize}
+
+\subsection*{2. Onboarding Educativo: Tour Interactivo Dinámico}
+La confianza nace del entendimiento. Por ello, programamos en JavaScript puro un sistema de \textbf{Spotlight Dinámico} (Recorrido Interactivo). Este sistema oscurece la pantalla e ilumina de forma secuencial cada elemento clave de la aplicación (como el saldo disponible, la sección de inversiones DeFi y el historial blockchain). El código calcula automáticamente las coordenadas de los botones en la pantalla para posicionar el foco y realizar \textit{scroll} automático, guiando al usuario paso a paso por las funcionalidades de los fondos grupales.
+
+\subsection*{3. Simulación y Estructura del Smart Contract en el Frontend}
+En esta etapa, el Frontend maqueta el comportamiento de los contratos inteligentes (\textit{Smart Contracts}) en Solidity. La lógica de autorización y consenso grupal fue modelada en JavaScript para demostrar el funcionamiento de la ``Bóveda Digital''. 
+
+A nivel de código, un fondo se define mediante la siguiente estructura de datos que emula el estado en la blockchain:
+\begin{verbatim}
+funds = {
+  id_fondo: {
+    title: 'Arriendo apartamento',
+    recaudado: '$1,800,000', 
+    meta: '$1,800,000', 
+    pct: 100, // Porcentaje de completitud
+    hash: '0x2e5d...1f44', // Recibo Blockchain simulado
+    decision: { 
+      status: 'Fondo completo', 
+      next: 'Ejecutar pago al arrendador', 
+      rule: 'Pago permitido porque todos aportaron', 
+      action: 'Cerrar fondo' 
+    },
+    participants: [
+      { name: 'Sebastián Ramos', amount: '$600,000', paid: true },
+      // ... otros participantes
+    ]
+  }
+}
+\end{verbatim}
+Esta estructura refleja exactamente lo que se almacenará en el Smart Contract:
+\begin{enumerate}
+    \item \textbf{Transparencia Inmutable:} El \texttt{hash} vincula visualmente el fondo de la app con el recibo en la blockchain.
+    \item \textbf{Consenso Automatizado (\texttt{decision.rule}):} El frontend simula la validación donde el dinero solo se libera (o la tarjeta virtual solo se activa) si el \texttt{pct} alcanza el 100\% y todos los participantes han pagado (\texttt{paid: true}). Esto cumple con nuestro objetivo específico de \textit{garantizar la equidad y seguridad}.
+\end{enumerate}
+
+Esta implementación valida nuestro objetivo principal: demostrar que la gestión grupal puede ser transparente mediante reglas de código, presentadas a través de una aplicación intuitiva y libre de fricciones.
 
 \end{document}
